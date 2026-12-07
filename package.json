@@ -1,0 +1,16 @@
+{
+  "name": "running-fit-notes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static Korean site that compares official running-gear size charts.",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs && python3 -m http.server 4173 --directory _site"
+  },
+  "keywords": ["running", "size-chart", "static-site"],
+  "license": "MIT",
+  "dependencies": {
+    "marked": "^18.4.0"
+  }
+}

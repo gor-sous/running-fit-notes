@@ -1,0 +1,51 @@
+<div class="wrap article-wrap">
+<nav class="crumbs" aria-label="현재 위치"><a href="/">홈</a> › 도구</nav>
+<h1>내 치수로 브랜드별 사이즈 찾기</h1>
+<p class="lead">허리·엉덩이 둘레(인치)를 넣으면 브랜드 공식 사이즈표에서 해당하는 사이즈를 보여 줍니다. 브랜드마다 사이즈 표기 방식이 달라서 같은 몸이라도 L이냐 XL이냐가 갈립니다. 입력한 값은 서버로 보내지 않고 이 브라우저에서만 계산합니다.</p>
+<div class="tool">
+  <div class="row">
+    <div><label for="waist">허리 둘레 (인치)</label><input id="waist" type="number" step="0.1" min="22" max="56" placeholder="예: 33"></div>
+    <div><label for="hip">엉덩이 둘레 (인치, 선택)</label><input id="hip" type="number" step="0.1" min="28" max="58" placeholder="예: 38.5"></div>
+  </div>
+  <p class="result-note">cm로 쟀다면 2.54로 나눠 인치로 바꿔 넣으세요. (예: 84cm ≈ 33.1인치) 허리는 가장 가는 부분, 엉덩이는 가장 튀어나온 부분을 줄자를 수평으로 두고 잽니다.</p>
+</div>
+<div id="out" aria-live="polite"></div>
+
+<h2>기준으로 쓴 공식 사이즈표</h2>
+<ul>
+<li><a href="https://www.nike.com/kr/size-fit/mens-bottoms-asian-alpha" rel="noopener">나이키 코리아 · 남성 하의(아시아 사이즈)</a> — 몸 치수 기준. 허리와 엉덩이가 서로 다른 사이즈를 가리키면 엉덩이 기준.</li>
+<li><a href="https://shop.lululemon.com/help/size-guide/mens" rel="noopener">룰루레몬 · Men's Size Guide(Bottoms)</a> — 몸 허리 치수와 알파 사이즈 대응.</li>
+<li><a href="https://www.decathlon.com/pages/size-guides" rel="noopener">데카트론 · Men's Size Guide(Bottoms)</a> — 허리(인치)·로우힙(인치).</li>
+</ul>
+<p class="result-note">공식 자료 확인일: 2026-12-06. 브랜드가 표를 바꾸면 결과가 달라질 수 있으니 구매 전 해당 상품 페이지의 사이즈 안내를 한 번 더 확인하세요. 아디다스는 상품별 안내가 달라 이 도구에 넣지 않았습니다.</p>
+</div>
+<script>
+(function(){
+  var NIKE=[["XXS",0,26,0,32],["XS",26,28.5,32,34],["S",28.5,31,34,36],["M",31,33.5,36,38],["L",33.5,36,38,40],["XL",36,38,40,42],["XXL",38,41,42,44],["3XL",41,44,44,46.5],["4XL",44,46,46.5,48.5],["5XL",46,99,48.5,99]];
+  var LULU=[["XXS",27,27],["XS",28,29],["S",30,31],["M",32,33],["L",34,35],["XL",36,38],["XXL",39,41]];
+  var DECA=[["XS",26,28],["S",28.3,30.3],["M",30.7,32.7],["L",33.1,35],["XL",35.4,38.2],["2XL",38.6,41.3],["3XL",41.7,44.5]];
+  function hit(rows,v,i0,i1){var r=[];rows.forEach(function(x){if(v>=x[i0]&&v<=x[i1])r.push(x[0]);});return r;}
+  function nearest(rows,v){var best=null,d=1e9;rows.forEach(function(x){var m=(x[1]+x[2])/2;var dd=Math.abs(v-m);if(dd<d){d=dd;best=x[0];}});return best;}
+  function run(){
+    var w=parseFloat(document.getElementById('waist').value),h=parseFloat(document.getElementById('hip').value);
+    var out=document.getElementById('out');
+    if(!w){out.innerHTML='';return;}
+    var html='<div class="table-wrap"><table><thead><tr><th>브랜드</th><th>해당 사이즈</th><th>메모</th></tr></thead><tbody>';
+    var nw=hit(NIKE,w,1,2); var nh=h?hit(NIKE,h,3,4):[];
+    var nk=nw.join(' / ');
+    var nkNote='허리 기준입니다. 경계값이면 꽉 맞게는 작은 쪽, 여유 있게는 큰 쪽을 고르세요.';
+    if(h){nkNote='엉덩이 기준 '+(nh.join(' / ')||'표 밖')+'. 나이키는 허리·엉덩이 결과가 다르면 <strong>엉덩이 기준</strong>을 따르라고 안내합니다.';}
+    html+='<tr><td>나이키 코리아(아시아 사이즈)</td><td><strong>'+(nk||'표 밖')+'</strong></td><td>'+nkNote+'</td></tr>';
+    var rounded=Math.round(w);
+    var lu=LULU.filter(function(x){return rounded>=x[1]&&rounded<=x[2];}).map(function(x){return x[0]});
+    var luText=lu.length?lu.join(' / '):'표 밖';
+    html+='<tr><td>룰루레몬 (하의)</td><td><strong>'+luText+'</strong></td><td>몸 허리 '+rounded+'인치로 반올림해 공식표와 대조했습니다. 공식표 기준 M은 32~33인치, L은 34~35인치입니다.</td></tr>';
+    var de=hit(DECA,w,1,2); var dtext=de.length?de.join(' / '):('두 사이즈 사이 — 가까운 쪽: '+nearest(DECA,w));
+    html+='<tr><td>데카트론</td><td><strong>'+dtext+'</strong></td><td>표에 허리 구간 사이 빈 구간이 있어, 그 안이면 가까운 사이즈를 보여 줍니다. 로우힙 기준도 함께 확인하세요.</td></tr>';
+    html+='</tbody></table></div><p class="result-note">참고용입니다. 같은 사이즈라도 제품(타이트 핏/릴랙스 핏)에 따라 체감이 다릅니다. 하프타이즈·숏 타이츠는 <a href="/guides/running-half-tights-size-compare-nike-lululemon-adidas-decathlon/">브랜드별 사이즈 비교</a>도 같이 보세요.</p>';
+    out.innerHTML=html;
+  }
+  document.getElementById('waist').addEventListener('input',run);
+  document.getElementById('hip').addEventListener('input',run);
+})();
+</script>
